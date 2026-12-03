@@ -11,26 +11,30 @@
             styleClass="root-pane">
 
     <top>
-        <Label text="%app.title" styleClass="title-label"/>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
+            <Label text="%app.title" styleClass="title-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="%button.newcard" styleClass="btn-primary" onAction="#handleNewCard"/>
+        </HBox>
     </top>
 
     <center>
         <HBox spacing="12" styleClass="board-row">
             <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
                 <Label text="%column.todo" styleClass="column-header"/>
-                <ListView VBox.vgrow="ALWAYS"/>
+                <ListView fx:id="todoList" VBox.vgrow="ALWAYS"/>
             </VBox>
             <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
                 <Label text="%column.inprogress" styleClass="column-header"/>
-                <ListView VBox.vgrow="ALWAYS"/>
+                <ListView fx:id="inProgressList" VBox.vgrow="ALWAYS"/>
             </VBox>
             <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
                 <Label text="%column.review" styleClass="column-header"/>
-                <ListView VBox.vgrow="ALWAYS"/>
+                <ListView fx:id="reviewList" VBox.vgrow="ALWAYS"/>
             </VBox>
             <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
                 <Label text="%column.done" styleClass="column-header"/>
-                <ListView VBox.vgrow="ALWAYS"/>
+                <ListView fx:id="doneList" VBox.vgrow="ALWAYS"/>
             </VBox>
         </HBox>
     </center>

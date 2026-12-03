@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Layout of the card editor dialog. All texts come from the bundle (%key). -->
+<GridPane xmlns="http://javafx.com/javafx/27"
+          xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="kanbanboard.view.EditorController"
+          styleClass="editor-pane"
+          hgap="10" vgap="4" prefWidth="440">
+
+    <columnConstraints>
+        <ColumnConstraints minWidth="90" halignment="RIGHT"/>
+        <ColumnConstraints hgrow="ALWAYS"/>
+    </columnConstraints>
+
+    <!-- Row 0-1: title -->
+    <Label text="%editor.field.title" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+    <TextField fx:id="titleField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+    <Label fx:id="titleError" styleClass="error-label" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+    <!-- Row 2-3: due date (chosen from the calendar, not typed) -->
+    <Label text="%editor.field.duedate" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+    <DatePicker fx:id="dueDatePicker" editable="false" maxWidth="Infinity"
+                GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    <Label fx:id="dueDateError" styleClass="error-label" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+    <!-- Row 4: priority -->
+    <Label text="%editor.field.priority" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+    <ComboBox fx:id="priorityBox" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+    <!-- Row 5-6: assignee -->
+    <Label text="%editor.field.assignee" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+    <TextField fx:id="assigneeField" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    <Label fx:id="assigneeError" styleClass="error-label" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+    <!-- Row 7-8: description -->
+    <Label text="%editor.field.description" GridPane.rowIndex="7" GridPane.columnIndex="0"
+           GridPane.valignment="TOP"/>
+    <TextArea fx:id="descriptionArea" prefRowCount="4" wrapText="true"
+              GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+    <Label fx:id="descriptionError" styleClass="error-label" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+</GridPane>

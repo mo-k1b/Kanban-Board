@@ -9,7 +9,6 @@
     -fx-font-size: 20px;
     -fx-font-weight: bold;
     -fx-text-fill: #0f172a;
-    -fx-padding: 0 0 12px 0;
 }
 
 .column-box {
@@ -24,8 +23,125 @@
     -fx-text-fill: #334155;
 }
 
-.list-view {
+.column-box .list-view {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-padding: 0;
+}
+
+
+/* Rows of the board lists: transparent, so only the cards are visible.
+   Scoped to .column-box so the editor's drop-down keeps its normal look. */
+.column-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 4px 0;
+}
+
+.column-box .list-cell:empty {
+    -fx-background-color: transparent;
+}
+
+.column-box .list-cell:filled:selected,
+.column-box .list-cell:filled:selected:focused,
+.column-box .list-cell:filled:focused,
+.column-box .list-cell:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+/* The card itself */
+.card-item {
+    -fx-background-color: white;
+    -fx-background-radius: 6px;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 10px;
+}
+
+/* The whole card takes the colour of its priority (must come after .card-item) */
+.card-high {
+    -fx-background-color: #fee2e2;
+    -fx-border-color: #fca5a5;
+}
+
+.card-medium {
+    -fx-background-color: #fef3c7;
+    -fx-border-color: #fcd34d;
+}
+
+.card-low {
+    -fx-background-color: #dcfce7;
+    -fx-border-color: #86efac;
+}
+
+/* The selected card keeps its colour and gets a blue border */
+.list-cell:filled:selected .card-item {
+    -fx-border-color: #2563eb;
+}
+
+.card-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.card-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: #475569;
+}
+
+/* Priority badge: solid colour, so it stays visible on the tinted card */
+.badge {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 2px 8px;
+    -fx-background-radius: 4px;
+    -fx-text-fill: white;
+}
+
+.badge-high {
+    -fx-background-color: #dc2626;
+}
+
+.badge-medium {
+    -fx-background-color: #d97706;
+}
+
+.badge-low {
+    -fx-background-color: #16a34a;
+}
+
+/* Top bar with the title and the New Card button */
+.top-bar {
+    -fx-padding: 0 0 12px 0;
+}
+
+.btn-primary {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 7px 14px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+/* Editor dialog */
+.editor-pane {
+    -fx-padding: 16px;
+}
+
+.error-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #dc2626;
+}
+
+/* A field with a problem gets a red border */
+.invalid {
+    -fx-border-color: #dc2626;
+    -fx-border-radius: 3px;
+    -fx-border-width: 1.5px;
 }

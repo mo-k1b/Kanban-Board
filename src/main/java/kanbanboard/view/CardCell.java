@@ -1,0 +1,73 @@
+package kanbanboard.view;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import kanbanboard.model.Card;
+
+import java.util.ResourceBundle;
+
+public class CardCell extends ListCell<Card> {
+
+    private final ResourceBundle bundle;
+
+    // The card layout is built ONCE per cell; updateItem only changes the texts.
+    private final Label titleLabel = new Label();
+    private final Label priorityLabel = new Label();
+    private final Label dueLabel = new Label();
+    private final Label assigneeLabel = new Label();
+    private final HBox infoRow = new HBox(8, priorityLabel, dueLabel, assigneeLabel);
+    private final VBox cardBox = new VBox(6, titleLabel, infoRow);
+
+    public CardCell(ResourceBundle bundle) {
+        this.bundle = bundle;
+
+        cardBox.getStyleClass().add("card-item");
+        titleLabel.getStyleClass().add("card-title");
+        dueLabel.getStyleClass().add("card-subtitle");
+        assigneeLabel.getStyleClass().add("card-subtitle");
+
+        titleLabel.setWrapText(true);
+        infoRow.setAlignment(Pos.CENTER_LEFT);
+
+        // Prevents a horizontal scrollbar when the title text wraps.
+        setPrefWidth(0);
+    }
+
+    @Override
+    protected void updateItem(Card item, boolean empty) {
+        super.updateItem(item, empty); // always call this first
+
+        // Empty rows below the last card: show nothing.
+        if (empty || item == null) {
+            setText(null);
+            setGraphic(null);
+            return;
+        }
+
+        titleLabel.setText(item.getTitle());
+
+        String level = item.getPriority().name().toLowerCase(); // "high", "medium" or "low"
+        cardBox.getStyleClass().setAll("card-item", "card-" + level);
+        priorityLabel.setText(bundle.getString("priority." + level));
+        priorityLabel.getStyleClass().setAll("badge", "badge-" + level);
+
+        if (item.getDueDate() == null) {
+            dueLabel.setText(bundle.getString("card.nodue"));
+        } else {
+            dueLabel.setText(String.format(bundle.getString("card.due"), item.getDueDate()));
+        }
+
+        String assignee = item.getAssignee();
+        if (assignee == null || assignee.isBlank()) {
+            assigneeLabel.setText(bundle.getString("card.unassigned"));
+        } else {
+            assigneeLabel.setText(assignee);
+        }
+
+        setText(null);
+        setGraphic(cardBox);
+    }
+}
