@@ -1,8 +1,9 @@
-module org.kanbanboard {
+module kanbanboard {
     requires javafx.controls;
     requires javafx.fxml;
 
-
-    opens org.kanbanboard to javafx.fxml;
-    exports org.kanbanboard;
+    opens kanbanboard to javafx.fxml;
+    opens kanbanboard.view to javafx.fxml;
+    exports kanbanboard;
+    exports kanbanboard.view;
 }

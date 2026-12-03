@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Main board layout. Text comes from the bundle (%key), looks come from kanban.css. -->
+<BorderPane xmlns="http://javafx.com/javafx/27"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="kanbanboard.view.BoardController"
+            stylesheets="@kanban.css"
+            styleClass="root-pane">
+
+    <top>
+        <Label text="%app.title" styleClass="title-label"/>
+    </top>
+
+    <center>
+        <HBox spacing="12" styleClass="board-row">
+            <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
+                <Label text="%column.todo" styleClass="column-header"/>
+                <ListView VBox.vgrow="ALWAYS"/>
+            </VBox>
+            <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
+                <Label text="%column.inprogress" styleClass="column-header"/>
+                <ListView VBox.vgrow="ALWAYS"/>
+            </VBox>
+            <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
+                <Label text="%column.review" styleClass="column-header"/>
+                <ListView VBox.vgrow="ALWAYS"/>
+            </VBox>
+            <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
+                <Label text="%column.done" styleClass="column-header"/>
+                <ListView VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

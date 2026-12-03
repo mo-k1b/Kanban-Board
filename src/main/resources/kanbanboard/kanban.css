@@ -1,0 +1,31 @@
+/* Kanban Board stylesheet */
+.root-pane {
+    -fx-background-color: #f8fafc;
+    -fx-font-family: 'Segoe UI', -apple-system, sans-serif;
+    -fx-padding: 16px;
+}
+
+.title-label {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+    -fx-padding: 0 0 12px 0;
+}
+
+.column-box {
+    -fx-background-color: #e2e8f0;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px;
+}
+
+.column-header {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.list-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
