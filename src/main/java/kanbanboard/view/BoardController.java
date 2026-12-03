@@ -11,6 +11,8 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.MouseButton;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
@@ -27,6 +29,9 @@ public class BoardController {
     @FXML private ListView<Card> reviewList;
     @FXML private ListView<Card> doneList;
 
+    @FXML private MenuItem undoItem;
+    @FXML private MenuItem redoItem;
+
     // JavaFX fills this automatically with the bundle given to the FXMLLoader.
     @FXML private ResourceBundle resources;
 
@@ -40,6 +45,8 @@ public class BoardController {
         setupColumn(inProgressList, 1);
         setupColumn(reviewList, 2);
         setupColumn(doneList, 3);
+
+        setupUndoMenu();
     }
 
     // Connects one ListView to its list of cards, its cell design and the Delete key.
@@ -53,6 +60,26 @@ public class BoardController {
                 viewModel.deleteCard(columnIndex, selected);
             }
         });
+    }
+
+    // Gives the Undo and Redo menu items their keyboard shortcuts (Ctrl+Z, Ctrl+Y)
+    // and disables them while there is nothing to undo or redo.
+    private void setupUndoMenu() {
+        undoItem.setAccelerator(new KeyCodeCombination(KeyCode.Z, KeyCombination.SHORTCUT_DOWN));
+        redoItem.setAccelerator(new KeyCodeCombination(KeyCode.Y, KeyCombination.SHORTCUT_DOWN));
+
+        undoItem.disableProperty().bind(viewModel.canUndoProperty().not());
+        redoItem.disableProperty().bind(viewModel.canRedoProperty().not());
+    }
+
+    @FXML
+    private void handleUndo() {
+        viewModel.undo();
+    }
+
+    @FXML
+    private void handleRedo() {
+        viewModel.redo();
     }
 
     // One card row: double-click edits, right-click offers Edit and Delete.

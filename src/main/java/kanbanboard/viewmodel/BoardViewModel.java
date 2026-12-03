@@ -1,11 +1,15 @@
 package kanbanboard.viewmodel;
 
 import javafx.beans.Observable;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
 import kanbanboard.model.Priority;
+import kanbanboard.undo.DeleteCardCommand;
+import kanbanboard.undo.EditCardCommand;
+import kanbanboard.undo.UndoManager;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,6 +21,8 @@ public class BoardViewModel {
 
     // columns.get(0) is the full list of the "To Do" column, and so on.
     private final List<ObservableList<Card>> columns = new ArrayList<>();
+
+    private final UndoManager undoManager = new UndoManager();
 
     public BoardViewModel() {
         for (int i = 0; i < COLUMN_COUNT; i++) {
@@ -35,23 +41,40 @@ public class BoardViewModel {
         return columns.get(index);
     }
 
-    // Adds a new card at the end of a column.
+    // Adds a new card at the end of a column. (Not part of the undo history.)
     public void addCard(int columnIndex, CardData data) {
         columns.get(columnIndex).add(new Card(data.title(), data.description(), data.assignee(),
                 data.dueDate(), data.priority()));
     }
 
-    // Changes an existing card. The extractor makes the list refresh the card on screen.
+    // Changes an existing card, as an action that can be undone.
     public void updateCard(Card card, CardData data) {
-        card.setTitle(data.title());
-        card.setDescription(data.description());
-        card.setAssignee(data.assignee());
-        card.setDueDate(data.dueDate());
-        card.setPriority(data.priority());
+        CardData before = CardData.of(card);
+        if (before.equals(data)) {
+            return; // nothing changed, so there is nothing to undo
+        }
+        undoManager.run(new EditCardCommand(card, before, data));
     }
 
+    // Removes a card, as an action that can be undone.
     public void deleteCard(int columnIndex, Card card) {
-        columns.get(columnIndex).remove(card);
+        undoManager.run(new DeleteCardCommand(columns.get(columnIndex), card));
+    }
+
+    public void undo() {
+        undoManager.undo();
+    }
+
+    public void redo() {
+        undoManager.redo();
+    }
+
+    public ReadOnlyBooleanProperty canUndoProperty() {
+        return undoManager.canUndoProperty();
+    }
+
+    public ReadOnlyBooleanProperty canRedoProperty() {
+        return undoManager.canRedoProperty();
     }
 
     // Temporary sample data. In Phase 7 the real data will come from the JSON file.

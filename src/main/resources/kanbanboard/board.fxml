@@ -3,39 +3,51 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<!-- Main board layout. Text comes from the bundle (%key), looks come from kanban.css. -->
+<!-- Main window: a menu bar on top, the board below. Text comes from the bundle (%key). -->
 <BorderPane xmlns="http://javafx.com/javafx/27"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="kanbanboard.view.BoardController"
-            stylesheets="@kanban.css"
-            styleClass="root-pane">
+            stylesheets="@kanban.css">
 
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
-            <Label text="%app.title" styleClass="title-label"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button text="%button.newcard" styleClass="btn-primary" onAction="#handleNewCard"/>
-        </HBox>
+        <MenuBar>
+            <Menu text="%menu.bar.edit">
+                <MenuItem fx:id="undoItem" text="%menu.undo" onAction="#handleUndo"/>
+                <MenuItem fx:id="redoItem" text="%menu.redo" onAction="#handleRedo"/>
+            </Menu>
+        </MenuBar>
     </top>
 
     <center>
-        <HBox spacing="12" styleClass="board-row">
-            <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
-                <Label text="%column.todo" styleClass="column-header"/>
-                <ListView fx:id="todoList" VBox.vgrow="ALWAYS"/>
-            </VBox>
-            <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
-                <Label text="%column.inprogress" styleClass="column-header"/>
-                <ListView fx:id="inProgressList" VBox.vgrow="ALWAYS"/>
-            </VBox>
-            <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
-                <Label text="%column.review" styleClass="column-header"/>
-                <ListView fx:id="reviewList" VBox.vgrow="ALWAYS"/>
-            </VBox>
-            <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
-                <Label text="%column.done" styleClass="column-header"/>
-                <ListView fx:id="doneList" VBox.vgrow="ALWAYS"/>
-            </VBox>
-        </HBox>
+        <BorderPane styleClass="root-pane">
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
+                    <Label text="%app.title" styleClass="title-label"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="%button.newcard" styleClass="btn-primary" onAction="#handleNewCard"/>
+                </HBox>
+            </top>
+
+            <center>
+                <HBox spacing="12" styleClass="board-row">
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
+                        <Label text="%column.todo" styleClass="column-header"/>
+                        <ListView fx:id="todoList" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
+                        <Label text="%column.inprogress" styleClass="column-header"/>
+                        <ListView fx:id="inProgressList" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
+                        <Label text="%column.review" styleClass="column-header"/>
+                        <ListView fx:id="reviewList" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="250" maxWidth="Infinity" styleClass="column-box">
+                        <Label text="%column.done" styleClass="column-header"/>
+                        <ListView fx:id="doneList" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                </HBox>
+            </center>
+        </BorderPane>
     </center>
 </BorderPane>

@@ -43,6 +43,15 @@ public class Card {
     public void setPriority(Priority value) { priority.set(value); }
     public ObjectProperty<Priority> priorityProperty() { return priority; }
 
+    // Copies all five values of a CardData into this card (used by edit and by undo).
+    public void apply(CardData data) {
+        setTitle(data.title());
+        setDescription(data.description());
+        setAssignee(data.assignee());
+        setDueDate(data.dueDate());
+        setPriority(data.priority());
+    }
+
     // Temporary: the ListView shows toString(). In Phase 2 we replace this with a real card.
     @Override
     public String toString() {
