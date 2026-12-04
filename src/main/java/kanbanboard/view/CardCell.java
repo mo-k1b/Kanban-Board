@@ -1,5 +1,6 @@
 package kanbanboard.view;
 
+import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -10,6 +11,10 @@ import kanbanboard.model.Card;
 import java.util.ResourceBundle;
 
 public class CardCell extends ListCell<Card> {
+
+    // Two "states" a card can be in while another card is dragged over it. The CSS draws the line.
+    private static final PseudoClass DROP_ABOVE = PseudoClass.getPseudoClass("drop-above");
+    private static final PseudoClass DROP_BELOW = PseudoClass.getPseudoClass("drop-below");
 
     private final ResourceBundle bundle;
 
@@ -36,9 +41,23 @@ public class CardCell extends ListCell<Card> {
         setPrefWidth(0);
     }
 
+    // Shows a blue line above or below this card while another card is dragged over it.
+    public void showDropLine(boolean above) {
+        pseudoClassStateChanged(DROP_ABOVE, above);
+        pseudoClassStateChanged(DROP_BELOW, !above);
+    }
+
+    public void clearDropLine() {
+        pseudoClassStateChanged(DROP_ABOVE, false);
+        pseudoClassStateChanged(DROP_BELOW, false);
+    }
+
     @Override
     protected void updateItem(Card item, boolean empty) {
         super.updateItem(item, empty); // always call this first
+
+        // A recycled cell must not keep a drop line from an earlier drag.
+        clearDropLine();
 
         // Empty rows below the last card: show nothing.
         if (empty || item == null) {

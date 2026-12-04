@@ -1,8 +1,10 @@
 package kanbanboard.view;
 
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -10,19 +12,28 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.DragEvent;
+import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.MouseButton;
+import javafx.scene.input.TransferMode;
+import javafx.scene.paint.Color;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
 import kanbanboard.viewmodel.BoardViewModel;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class BoardController {
+
+    // The state of a column while a card is dragged over it (the CSS tints the column).
+    private static final PseudoClass DROP_COLUMN = PseudoClass.getPseudoClass("drop-column");
 
     @FXML private ListView<Card> todoList;
     @FXML private ListView<Card> inProgressList;
@@ -37,8 +48,18 @@ public class BoardController {
 
     private final BoardViewModel viewModel = new BoardViewModel();
 
+    // All four lists together, so we can clear every column highlight in one loop.
+    private List<ListView<Card>> lists;
+
+    // The card being dragged and the column it comes from.
+    // The drag never leaves our window, so we simply remember the card here.
+    private Card draggedCard;
+    private int draggedFromColumn;
+
     @FXML
     private void initialize() {
+        lists = List.of(todoList, inProgressList, reviewList, doneList);
+
         viewModel.loadSampleData();
 
         setupColumn(todoList, 0);
@@ -49,7 +70,7 @@ public class BoardController {
         setupUndoMenu();
     }
 
-    // Connects one ListView to its list of cards, its cell design and the Delete key.
+    // Connects one ListView to its list of cards, its cell design, the Delete key and drops.
     private void setupColumn(ListView<Card> list, int columnIndex) {
         list.setItems(viewModel.getColumn(columnIndex));
         list.setCellFactory(listView -> createCell(columnIndex));
@@ -60,6 +81,23 @@ public class BoardController {
                 viewModel.deleteCard(columnIndex, selected);
             }
         });
+
+        // Dropping on the empty part of a column, or on an empty column, puts the card at the end.
+        list.setOnDragOver(event -> {
+            if (draggedCard != null) {
+                event.acceptTransferModes(TransferMode.MOVE);
+            }
+            event.consume();
+        });
+        list.setOnDragDropped(event -> finishDrop(columnIndex, null, false, event));
+
+        // The column under the dragged card gets tinted.
+        list.setOnDragEntered(event -> {
+            if (draggedCard != null) {
+                highlightColumn(list, true);
+            }
+        });
+        list.setOnDragExited(event -> highlightColumn(list, false));
     }
 
     // Gives the Undo and Redo menu items their keyboard shortcuts (Ctrl+Z, Ctrl+Y)
@@ -82,7 +120,7 @@ public class BoardController {
         viewModel.redo();
     }
 
-    // One card row: double-click edits, right-click offers Edit and Delete.
+    // One card row: double-click edits, right-click offers Edit and Delete, and it can be dragged.
     private CardCell createCell(int columnIndex) {
         CardCell cell = new CardCell(resources);
 
@@ -103,7 +141,86 @@ public class BoardController {
         deleteItem.disableProperty().bind(cell.emptyProperty());
 
         cell.setContextMenu(new ContextMenu(editItem, deleteItem));
+
+        // ---- drag and drop ----
+
+        // 1. Start dragging this card.
+        cell.setOnDragDetected(event -> {
+            if (cell.isEmpty()) {
+                return;
+            }
+            Dragboard dragboard = cell.startDragAndDrop(TransferMode.MOVE);
+
+            // A drag needs some content. The card itself is remembered in draggedCard.
+            ClipboardContent content = new ClipboardContent();
+            content.putString(cell.getItem().getTitle());
+            dragboard.setContent(content);
+
+            // The picture that follows the mouse: a snapshot of the card.
+            SnapshotParameters parameters = new SnapshotParameters();
+            parameters.setFill(Color.TRANSPARENT);
+            dragboard.setDragView(cell.snapshot(parameters, null));
+
+            draggedCard = cell.getItem();
+            draggedFromColumn = columnIndex;
+            event.consume();
+        });
+
+        // 2. While the mouse is over a card: show a line above or below it.
+        //    Empty rows are not handled here, so the list below handles them (end of column).
+        cell.setOnDragOver(event -> {
+            if (draggedCard == null || cell.isEmpty()) {
+                return;
+            }
+            event.acceptTransferModes(TransferMode.MOVE);
+            cell.showDropLine(isUpperHalf(cell, event));
+            event.consume();
+        });
+        cell.setOnDragExited(event -> cell.clearDropLine());
+
+        // 3. Drop on a card: before it (upper half) or after it (lower half).
+        cell.setOnDragDropped(event -> {
+            if (draggedCard == null || cell.isEmpty()) {
+                return;
+            }
+            finishDrop(columnIndex, cell.getItem(), !isUpperHalf(cell, event), event);
+        });
+
+        // 4. The drag is over (dropped or cancelled): forget everything about it.
+        cell.setOnDragDone(event -> {
+            draggedCard = null;
+            clearHighlights();
+            event.consume();
+        });
+
         return cell;
+    }
+
+    private boolean isUpperHalf(CardCell cell, DragEvent event) {
+        return event.getY() < cell.getHeight() / 2;
+    }
+
+    // Carries out the drop: the ViewModel moves the card (and remembers it for undo).
+    private void finishDrop(int columnIndex, Card target, boolean after, DragEvent event) {
+        boolean moved = draggedCard != null;
+        if (moved) {
+            viewModel.moveCard(draggedFromColumn, draggedCard, columnIndex, target, after);
+        }
+        draggedCard = null;
+        clearHighlights();
+        event.setDropCompleted(moved);
+        event.consume();
+    }
+
+    private void highlightColumn(ListView<Card> list, boolean on) {
+        // The parent of the list is the grey column box (see board.fxml).
+        list.getParent().pseudoClassStateChanged(DROP_COLUMN, on);
+    }
+
+    private void clearHighlights() {
+        for (ListView<Card> list : lists) {
+            highlightColumn(list, false);
+        }
     }
 
     // Called by the "New Card" button in board.fxml.

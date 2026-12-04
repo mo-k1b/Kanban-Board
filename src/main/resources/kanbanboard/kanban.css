@@ -145,3 +145,19 @@
     -fx-border-radius: 3px;
     -fx-border-width: 1.5px;
 }
+
+
+/* Drag and drop: the tinted column under the dragged card */
+.column-box:drop-column {
+    -fx-background-color: #bfdbfe;
+}
+
+/* The blue insertion line above or below the card under the mouse.
+   It is drawn as a hard shadow shifted by 4px, which does not change the layout. */
+.column-box .list-cell:drop-above .card-item {
+    -fx-effect: dropshadow(gaussian, #2563eb, 0, 0, 0, -4);
+}
+
+.column-box .list-cell:drop-below .card-item {
+    -fx-effect: dropshadow(gaussian, #2563eb, 0, 0, 0, 4);
+}

@@ -9,6 +9,7 @@ import kanbanboard.model.CardData;
 import kanbanboard.model.Priority;
 import kanbanboard.undo.DeleteCardCommand;
 import kanbanboard.undo.EditCardCommand;
+import kanbanboard.undo.MoveCardCommand;
 import kanbanboard.undo.UndoManager;
 
 import java.time.LocalDate;
@@ -59,6 +60,38 @@ public class BoardViewModel {
     // Removes a card, as an action that can be undone.
     public void deleteCard(int columnIndex, Card card) {
         undoManager.run(new DeleteCardCommand(columns.get(columnIndex), card));
+    }
+
+    // Moves a card inside its column or to another column, as an action that can be undone.
+    //   target: the card the dragged card was dropped next to, or null for "the end of the column"
+    //   after:  true = place it behind the target, false = in front of the target
+    // All positions are looked up in the FULL list of the column. So the result is correct even
+    // when the screen shows only some of the cards: the hidden cards simply stay where they are.
+    public void moveCard(int fromColumn, Card card, int toColumn, Card target, boolean after) {
+        if (card == target) {
+            return; // dropped on itself
+        }
+        ObservableList<Card> from = columns.get(fromColumn);
+        ObservableList<Card> to = columns.get(toColumn);
+        boolean sameColumn = from == to;
+        int fromIndex = from.indexOf(card);
+
+        // Where the card is inserted, counted AFTER it has been taken out of its old place.
+        int toIndex;
+        if (target == null) {
+            toIndex = sameColumn ? to.size() - 1 : to.size(); // the end of the column
+        } else {
+            int targetIndex = to.indexOf(target);
+            toIndex = targetIndex + (after ? 1 : 0);
+            if (sameColumn && fromIndex < targetIndex) {
+                toIndex--; // taking the card out moves everything behind it one place forward
+            }
+        }
+
+        if (sameColumn && toIndex == fromIndex) {
+            return; // the card would stay where it is: nothing to do, nothing to undo
+        }
+        undoManager.run(new MoveCardCommand(from, to, card, toIndex));
     }
 
     public void undo() {
