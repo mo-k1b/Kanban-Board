@@ -29,6 +29,7 @@ import kanbanboard.model.CardData;
 import kanbanboard.model.DueFilter;
 import kanbanboard.model.PriorityFilter;
 import kanbanboard.viewmodel.BoardViewModel;
+import javafx.collections.ListChangeListener;
 
 import java.io.IOException;
 import java.util.List;
@@ -69,8 +70,6 @@ public class BoardController {
     private void initialize() {
         lists = List.of(todoList, inProgressList, reviewList, doneList);
 
-        viewModel.loadSampleData();
-
         setupColumn(todoList, 0);
         setupColumn(inProgressList, 1);
         setupColumn(reviewList, 2);
@@ -78,6 +77,28 @@ public class BoardController {
 
         setupFilterBar();
         setupUndoMenu();
+    }
+
+    // Called once by KanbanApp after the window is built: the saved cards,
+    // or the sample cards on the very first start (saved == null).
+    public void loadBoard(List<List<CardData>> saved) {
+        if (saved == null) {
+            viewModel.loadSampleData();
+        } else {
+            viewModel.loadColumns(saved);
+        }
+    }
+
+    // The cards of all columns as plain data, for saving.
+    public List<List<CardData>> snapshot() {
+        return viewModel.snapshot();
+    }
+
+    // KanbanApp gives us an action to run after every change of the board (it triggers the save).
+    public void setOnBoardChanged(Runnable action) {
+        for (int i = 0; i < BoardViewModel.COLUMN_COUNT; i++) {
+            viewModel.getColumn(i).addListener((ListChangeListener<Card>) change -> action.run());
+        }
     }
 
     // Connects one ListView to the VISIBLE (filtered) list of its column, its cell design,

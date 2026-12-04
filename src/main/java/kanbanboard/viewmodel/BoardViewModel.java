@@ -159,7 +159,30 @@ public class BoardViewModel {
         return undoManager.canRedoProperty();
     }
 
-    // Temporary sample data. In Phase 7 the real data will come from the JSON file.
+    // The cards of every column, in their order, as plain data. Used for saving.
+    // Call it on the JavaFX thread, because it reads the cards.
+    public List<List<CardData>> snapshot() {
+        List<List<CardData>> result = new ArrayList<>();
+        for (ObservableList<Card> column : columns) {
+            List<CardData> cards = new ArrayList<>();
+            for (Card card : column) {
+                cards.add(CardData.of(card));
+            }
+            result.add(cards);
+        }
+        return result;
+    }
+
+    // Fills the columns with saved cards, in the saved order. Used at start-up.
+    public void loadColumns(List<List<CardData>> saved) {
+        for (int i = 0; i < Math.min(COLUMN_COUNT, saved.size()); i++) {
+            for (CardData data : saved.get(i)) {
+                addCard(i, data);
+            }
+        }
+    }
+
+    // Sample cards for the very first start, when there is no saved file yet.
     public void loadSampleData() {
         LocalDate today = LocalDate.now();
         columns.get(0).addAll(
