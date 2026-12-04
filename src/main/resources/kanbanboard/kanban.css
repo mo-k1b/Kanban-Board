@@ -113,7 +113,7 @@
 
 /* Top bar with the title and the New Card button */
 .top-bar {
-    -fx-padding: 0 0 12px 0;
+    -fx-padding: 0;
 }
 
 .btn-primary {
@@ -160,4 +160,24 @@
 
 .column-box .list-cell:drop-below .card-item {
     -fx-effect: dropshadow(gaussian, #2563eb, 0, 0, 0, 4);
+}
+
+/* Filter bar under the title */
+.filter-bar {
+    -fx-padding: 0 0 12px 0;
+}
+
+.btn-secondary {
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: #334155;
+    -fx-font-weight: bold;
+    -fx-padding: 6px 12px;
+    -fx-background-radius: 6px;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #e2e8f0;
 }

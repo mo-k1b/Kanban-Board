@@ -8,10 +8,12 @@ import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextField;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.Dragboard;
@@ -21,8 +23,11 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.TransferMode;
 import javafx.scene.paint.Color;
+import javafx.util.StringConverter;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
+import kanbanboard.model.DueFilter;
+import kanbanboard.model.PriorityFilter;
 import kanbanboard.viewmodel.BoardViewModel;
 
 import java.io.IOException;
@@ -39,6 +44,10 @@ public class BoardController {
     @FXML private ListView<Card> inProgressList;
     @FXML private ListView<Card> reviewList;
     @FXML private ListView<Card> doneList;
+
+    @FXML private TextField searchField;
+    @FXML private ComboBox<PriorityFilter> priorityFilterBox;
+    @FXML private ComboBox<DueFilter> dueFilterBox;
 
     @FXML private MenuItem undoItem;
     @FXML private MenuItem redoItem;
@@ -67,12 +76,14 @@ public class BoardController {
         setupColumn(reviewList, 2);
         setupColumn(doneList, 3);
 
+        setupFilterBar();
         setupUndoMenu();
     }
 
-    // Connects one ListView to its list of cards, its cell design, the Delete key and drops.
+    // Connects one ListView to the VISIBLE (filtered) list of its column, its cell design,
+    // the Delete key and drops.
     private void setupColumn(ListView<Card> list, int columnIndex) {
-        list.setItems(viewModel.getColumn(columnIndex));
+        list.setItems(viewModel.getVisibleColumn(columnIndex));
         list.setCellFactory(listView -> createCell(columnIndex));
 
         list.setOnKeyPressed(event -> {
@@ -98,6 +109,50 @@ public class BoardController {
             }
         });
         list.setOnDragExited(event -> highlightColumn(list, false));
+    }
+
+    // Fills the two drop-downs and connects the three filter controls to the ViewModel.
+    private void setupFilterBar() {
+        priorityFilterBox.getItems().addAll(PriorityFilter.values());
+        priorityFilterBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(PriorityFilter filter) {
+                return filter == null ? "" : resources.getString("filter.priority." + filter.name().toLowerCase());
+            }
+
+            @Override
+            public PriorityFilter fromString(String text) {
+                return null; // never needed: the box is not editable
+            }
+        });
+        priorityFilterBox.setValue(PriorityFilter.ALL);
+
+        dueFilterBox.getItems().addAll(DueFilter.values());
+        dueFilterBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(DueFilter filter) {
+                return filter == null ? "" : resources.getString("filter.due." + filter.name().toLowerCase());
+            }
+
+            @Override
+            public DueFilter fromString(String text) {
+                return null; // never needed: the box is not editable
+            }
+        });
+        dueFilterBox.setValue(DueFilter.ANY);
+
+        // From now on the ViewModel follows the three controls (and filters the lists).
+        viewModel.keywordProperty().bind(searchField.textProperty());
+        viewModel.priorityFilterProperty().bind(priorityFilterBox.valueProperty());
+        viewModel.dueFilterProperty().bind(dueFilterBox.valueProperty());
+    }
+
+    // Called by the "Clear filters" button in board.fxml.
+    @FXML
+    private void handleClearFilters() {
+        searchField.clear();
+        priorityFilterBox.setValue(PriorityFilter.ALL);
+        dueFilterBox.setValue(DueFilter.ANY);
     }
 
     // Gives the Undo and Redo menu items their keyboard shortcuts (Ctrl+Z, Ctrl+Y)

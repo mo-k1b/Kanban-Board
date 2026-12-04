@@ -21,11 +21,20 @@
     <center>
         <BorderPane styleClass="root-pane">
             <top>
-                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
-                    <Label text="%app.title" styleClass="title-label"/>
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="%button.newcard" styleClass="btn-primary" onAction="#handleNewCard"/>
-                </HBox>
+                <VBox spacing="8">
+                    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
+                        <Label text="%app.title" styleClass="title-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="%button.newcard" styleClass="btn-primary" onAction="#handleNewCard"/>
+                    </HBox>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="filter-bar">
+                        <TextField fx:id="searchField" promptText="%filter.search.prompt" prefWidth="260"/>
+                        <ComboBox fx:id="priorityFilterBox" prefWidth="150"/>
+                        <ComboBox fx:id="dueFilterBox" prefWidth="150"/>
+                        <Button text="%filter.clear" styleClass="btn-secondary" onAction="#handleClearFilters"/>
+                    </HBox>
+                </VBox>
             </top>
 
             <center>

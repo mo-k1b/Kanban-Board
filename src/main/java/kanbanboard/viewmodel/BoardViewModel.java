@@ -1,12 +1,20 @@
 package kanbanboard.viewmodel;
 
 import javafx.beans.Observable;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
+import kanbanboard.model.CardFilter;
+import kanbanboard.model.DueFilter;
 import kanbanboard.model.Priority;
+import kanbanboard.model.PriorityFilter;
 import kanbanboard.undo.DeleteCardCommand;
 import kanbanboard.undo.EditCardCommand;
 import kanbanboard.undo.MoveCardCommand;
@@ -20,26 +28,67 @@ public class BoardViewModel {
 
     public static final int COLUMN_COUNT = 4; // To Do, In Progress, Review, Done
 
-    // columns.get(0) is the full list of the "To Do" column, and so on.
+    // columns.get(0) is the FULL list of the "To Do" column, and so on. It holds the real order.
     private final List<ObservableList<Card>> columns = new ArrayList<>();
 
+    // visibleColumns.get(0) shows only the cards of columns.get(0) that pass the filter.
+    // The screen shows these lists; the filter never changes the full lists.
+    private final List<FilteredList<Card>> visibleColumns = new ArrayList<>();
+
     private final UndoManager undoManager = new UndoManager();
+
+    // The three filter settings (the filter bar controls are connected to them).
+    private final StringProperty keyword = new SimpleStringProperty("");
+    private final ObjectProperty<PriorityFilter> priorityFilter = new SimpleObjectProperty<>(PriorityFilter.ALL);
+    private final ObjectProperty<DueFilter> dueFilter = new SimpleObjectProperty<>(DueFilter.ANY);
 
     public BoardViewModel() {
         for (int i = 0; i < COLUMN_COUNT; i++) {
             // The "extractor": the list also reports a change when a card's property changes.
-            columns.add(FXCollections.observableArrayList(card -> new Observable[] {
+            ObservableList<Card> full = FXCollections.observableArrayList(card -> new Observable[] {
                     card.titleProperty(),
                     card.descriptionProperty(),
                     card.assigneeProperty(),
                     card.dueDateProperty(),
                     card.priorityProperty()
-            }));
+            });
+            columns.add(full);
+            visibleColumns.add(new FilteredList<>(full));
+        }
+
+        // Whenever one of the three settings changes, all four visible lists are filtered again.
+        keyword.addListener(observable -> updateFilter());
+        priorityFilter.addListener(observable -> updateFilter());
+        dueFilter.addListener(observable -> updateFilter());
+    }
+
+    private void updateFilter() {
+        CardFilter filter = new CardFilter(keyword.get(), priorityFilter.get(), dueFilter.get());
+        for (FilteredList<Card> visible : visibleColumns) {
+            visible.setPredicate(filter::matches);
         }
     }
 
+    // The full list of a column (the real order). Commands work on this one.
     public ObservableList<Card> getColumn(int index) {
         return columns.get(index);
+    }
+
+    // The filtered view of a column. The screen shows this one.
+    public ObservableList<Card> getVisibleColumn(int index) {
+        return visibleColumns.get(index);
+    }
+
+    public StringProperty keywordProperty() {
+        return keyword;
+    }
+
+    public ObjectProperty<PriorityFilter> priorityFilterProperty() {
+        return priorityFilter;
+    }
+
+    public ObjectProperty<DueFilter> dueFilterProperty() {
+        return dueFilter;
     }
 
     // Adds a new card at the end of a column. (Not part of the undo history.)
