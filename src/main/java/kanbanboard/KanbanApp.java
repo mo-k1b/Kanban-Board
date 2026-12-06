@@ -14,6 +14,7 @@ import kanbanboard.storage.WindowSettings;
 import kanbanboard.view.BoardController;
 
 import java.io.IOException;
+import javafx.application.Platform;
 import java.util.ResourceBundle;
 
 /**
@@ -29,6 +30,8 @@ public class KanbanApp extends Application {
     private Stage stage;
     private ResourceBundle bundle;
     private AutoSaver autoSaver;
+    // True while the "unexpected error" dialog is open, so errors do not pile up dialogs.
+    private boolean showingUnexpectedError;
 
     // The last known position and size of the window while it was NOT maximized (null if unknown).
     private WindowSettings lastNormalWindow;
@@ -39,6 +42,10 @@ public class KanbanApp extends Application {
 
         // All user-facing text comes from resources/kanbanboard/messages.properties
         bundle = ResourceBundle.getBundle("kanbanboard.messages");
+
+        // Any exception that nobody handles ends up here: a friendly dialog instead of a stack trace.
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) ->
+                Platform.runLater(() -> showUnexpectedError(error)));
 
         BoardStorage storage = new BoardStorage(BoardStorage.defaultFile());
         SavedState saved = loadSavedState(storage); // null on the first start or after a damaged file
@@ -117,6 +124,20 @@ public class KanbanApp extends Application {
         }
         lastNormalWindow = new WindowSettings(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight(), false);
         return lastNormalWindow;
+    }
+
+    private void showUnexpectedError(Throwable error) {
+        System.err.println("Unexpected error: " + error); // one short line, no stack trace
+        if (showingUnexpectedError) {
+            return; // another error while the dialog is open: do not open a second dialog
+        }
+        showingUnexpectedError = true;
+        try {
+            String details = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
+            showError(bundle.getString("alert.error.unexpected"), details);
+        } finally {
+            showingUnexpectedError = false;
+        }
     }
 
     private void showError(String header, String details) {

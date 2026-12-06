@@ -13,7 +13,7 @@ import javafx.util.StringConverter;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
 import kanbanboard.model.Priority;
-
+import java.time.LocalDate;
 import java.util.ResourceBundle;
 
 /**
@@ -126,8 +126,12 @@ public class EditorController {
     }
 
     private String dueDateProblem() {
-        if (dueDatePicker.getValue() == null) {
+        LocalDate date = dueDatePicker.getValue();
+        if (date == null) {
             return resources.getString("error.required.duedate");
+        }
+        if (date.getYear() < 2000 || date.getYear() > 2100) {
+            return resources.getString("error.duedate.range");
         }
         return null;
     }
