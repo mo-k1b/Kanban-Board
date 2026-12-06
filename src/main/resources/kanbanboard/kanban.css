@@ -181,3 +181,9 @@
 .btn-secondary:hover {
     -fx-background-color: #e2e8f0;
 }
+
+/* The description line on a card */
+.card-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: #334155;
+}

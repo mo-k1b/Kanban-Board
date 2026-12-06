@@ -1,5 +1,6 @@
 package kanbanboard.view;
 
+import javafx.beans.binding.Bindings;
 import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -20,22 +21,29 @@ public class CardCell extends ListCell<Card> {
 
     // The card layout is built ONCE per cell; updateItem only changes the texts.
     private final Label titleLabel = new Label();
+    private final Label descriptionLabel = new Label();
     private final Label priorityLabel = new Label();
     private final Label dueLabel = new Label();
     private final Label assigneeLabel = new Label();
     private final HBox infoRow = new HBox(8, priorityLabel, dueLabel, assigneeLabel);
-    private final VBox cardBox = new VBox(6, titleLabel, infoRow);
+    private final VBox cardBox = new VBox(6, titleLabel, descriptionLabel, infoRow);
 
     public CardCell(ResourceBundle bundle) {
         this.bundle = bundle;
 
         cardBox.getStyleClass().add("card-item");
         titleLabel.getStyleClass().add("card-title");
+        descriptionLabel.getStyleClass().add("card-description");
         dueLabel.getStyleClass().add("card-subtitle");
         assigneeLabel.getStyleClass().add("card-subtitle");
 
         titleLabel.setWrapText(true);
         infoRow.setAlignment(Pos.CENTER_LEFT);
+
+        // The card is exactly as wide as the cell. So a long description is cut with "..."
+        // instead of stretching the card. The full text is in the editor (double-click the card).
+        cardBox.prefWidthProperty().bind(Bindings.createDoubleBinding(
+                () -> Math.max(0, getWidth() - 2), widthProperty()));
 
         // Prevents a horizontal scrollbar when the title text wraps.
         setPrefWidth(0);
@@ -67,6 +75,15 @@ public class CardCell extends ListCell<Card> {
         }
 
         titleLabel.setText(item.getTitle());
+
+        // The description in ONE line: line breaks and double spaces become a single space.
+        // A card without a description gets no description line at all.
+        String description = item.getDescription() == null
+                ? ""
+                : item.getDescription().replaceAll("\\s+", " ").strip();
+        descriptionLabel.setText(description);
+        descriptionLabel.setVisible(!description.isEmpty());
+        descriptionLabel.setManaged(!description.isEmpty());
 
         String level = item.getPriority().name().toLowerCase(); // "high", "medium" or "low"
         cardBox.getStyleClass().setAll("card-item", "card-" + level);

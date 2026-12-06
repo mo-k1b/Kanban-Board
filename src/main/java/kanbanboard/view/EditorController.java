@@ -86,7 +86,13 @@ public class EditorController {
                 priorityBox.getValue());
     }
 
+    // Puts the cursor into the first field (the title), so the user can start typing at once.
+    public void focusFirstField() {
+        titleField.requestFocus();
+    }
+
     public BooleanProperty validProperty() {
+
         return valid;
     }
 

@@ -35,6 +35,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import javafx.application.Platform;
+import javafx.scene.control.Button;
 
 public class BoardController {
 
@@ -328,8 +330,15 @@ public class BoardController {
             dialog.getDialogPane().getStylesheets().add(
                     getClass().getResource("/kanbanboard/kanban.css").toExternalForm());
 
+            // Save is the default button: pressing Enter in a text field saves the card.
+            Button saveButton = (Button) dialog.getDialogPane().lookupButton(saveType);
+            saveButton.setDefaultButton(true);
+
             // Save stays disabled while any field is invalid.
-            dialog.getDialogPane().lookupButton(saveType).disableProperty().bind(editor.validProperty().not());
+            saveButton.disableProperty().bind(editor.validProperty().not());
+
+            // When the dialog appears, the cursor goes into the first field (the title).
+            dialog.setOnShown(event -> Platform.runLater(editor::focusFirstField));
 
             Optional<ButtonType> result = dialog.showAndWait();
             if (result.isPresent() && result.get() == saveType) {
