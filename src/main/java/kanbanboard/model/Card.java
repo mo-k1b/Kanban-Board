@@ -52,7 +52,7 @@ public class Card {
         setPriority(data.priority());
     }
 
-    // Temporary: the ListView shows toString(). In Phase 2 we replace this with a real card.
+    // The cards are drawn by CardCell; toString() just gives a readable name (handy for debugging).
     @Override
     public String toString() {
         return getTitle();

@@ -5,7 +5,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.SnapshotParameters;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -23,7 +22,6 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.TransferMode;
 import javafx.scene.paint.Color;
-import javafx.util.StringConverter;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
 import kanbanboard.model.DueFilter;
@@ -52,9 +50,6 @@ public class BoardController {
     @FXML private ComboBox<PriorityFilter> priorityFilterBox;
     @FXML private ComboBox<DueFilter> dueFilterBox;
 
-    @FXML private MenuItem undoItem;
-    @FXML private MenuItem redoItem;
-
     // JavaFX fills this automatically with the bundle given to the FXMLLoader.
     @FXML private ResourceBundle resources;
 
@@ -78,7 +73,7 @@ public class BoardController {
         setupColumn(doneList, 3);
 
         setupFilterBar();
-        setupUndoMenu();
+        setupUndoShortcuts();
     }
 
     // Called once by KanbanApp after the window is built: the saved cards,
@@ -137,31 +132,11 @@ public class BoardController {
     // Fills the two drop-downs and connects the three filter controls to the ViewModel.
     private void setupFilterBar() {
         priorityFilterBox.getItems().addAll(PriorityFilter.values());
-        priorityFilterBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(PriorityFilter filter) {
-                return filter == null ? "" : resources.getString("filter.priority." + filter.name().toLowerCase());
-            }
-
-            @Override
-            public PriorityFilter fromString(String text) {
-                return null; // never needed: the box is not editable
-            }
-        });
+        priorityFilterBox.setConverter(ViewUtils.enumConverter(resources, "filter.priority."));
         priorityFilterBox.setValue(PriorityFilter.ALL);
 
         dueFilterBox.getItems().addAll(DueFilter.values());
-        dueFilterBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(DueFilter filter) {
-                return filter == null ? "" : resources.getString("filter.due." + filter.name().toLowerCase());
-            }
-
-            @Override
-            public DueFilter fromString(String text) {
-                return null; // never needed: the box is not editable
-            }
-        });
+        dueFilterBox.setConverter(ViewUtils.enumConverter(resources, "filter.due."));
         dueFilterBox.setValue(DueFilter.ANY);
 
         // From now on the ViewModel follows the three controls (and filters the lists).
@@ -178,24 +153,18 @@ public class BoardController {
         dueFilterBox.setValue(DueFilter.ANY);
     }
 
-    // Gives the Undo and Redo menu items their keyboard shortcuts (Ctrl+Z, Ctrl+Y)
-    // and disables them while there is nothing to undo or redo.
-    private void setupUndoMenu() {
-        undoItem.setAccelerator(new KeyCodeCombination(KeyCode.Z, KeyCombination.SHORTCUT_DOWN));
-        redoItem.setAccelerator(new KeyCodeCombination(KeyCode.Y, KeyCombination.SHORTCUT_DOWN));
-
-        undoItem.disableProperty().bind(viewModel.canUndoProperty().not());
-        redoItem.disableProperty().bind(viewModel.canRedoProperty().not());
-    }
-
-    @FXML
-    private void handleUndo() {
-        viewModel.undo();
-    }
-
-    @FXML
-    private void handleRedo() {
-        viewModel.redo();
+    // Ctrl+Z undoes and Ctrl+Y redoes, anywhere in the window. The window (scene) does not exist yet
+    // while initialize() runs, so the shortcuts are added as soon as the board is put into it.
+    // Inside the search field, Ctrl+Z still undoes the typing, as in every text field.
+    private void setupUndoShortcuts() {
+        todoList.sceneProperty().addListener((observable, oldScene, scene) -> {
+            if (scene != null) {
+                scene.getAccelerators().put(
+                        new KeyCodeCombination(KeyCode.Z, KeyCombination.SHORTCUT_DOWN), viewModel::undo);
+                scene.getAccelerators().put(
+                        new KeyCodeCombination(KeyCode.Y, KeyCombination.SHORTCUT_DOWN), viewModel::redo);
+            }
+        });
     }
 
     // One card row: double-click edits, right-click offers Edit and Delete, and it can be dragged.
@@ -346,16 +315,8 @@ public class BoardController {
             }
             return Optional.empty();
         } catch (IOException e) {
-            showError(resources.getString("alert.error.editor"));
+            ViewUtils.showError(resources, null, resources.getString("alert.error.editor"));
             return Optional.empty();
         }
-    }
-
-    private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(resources.getString("alert.error.title"));
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
     }
 }

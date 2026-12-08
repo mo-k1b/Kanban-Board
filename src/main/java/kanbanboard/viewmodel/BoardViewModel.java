@@ -2,7 +2,6 @@ package kanbanboard.viewmodel;
 
 import javafx.beans.Observable;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -11,13 +10,9 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
-import kanbanboard.model.CardFilter;
 import kanbanboard.model.DueFilter;
 import kanbanboard.model.Priority;
 import kanbanboard.model.PriorityFilter;
-import kanbanboard.undo.DeleteCardCommand;
-import kanbanboard.undo.EditCardCommand;
-import kanbanboard.undo.MoveCardCommand;
 import kanbanboard.undo.UndoManager;
 
 import java.time.LocalDate;
@@ -63,10 +58,27 @@ public class BoardViewModel {
     }
 
     private void updateFilter() {
-        CardFilter filter = new CardFilter(keyword.get(), priorityFilter.get(), dueFilter.get());
+        // Take the current settings once; every column gets a new rule that uses them.
+        String text = keyword.get() == null ? "" : keyword.get().trim().toLowerCase();
+        PriorityFilter priority = priorityFilter.get();
+        DueFilter due = dueFilter.get();
         for (FilteredList<Card> visible : visibleColumns) {
-            visible.setPredicate(filter::matches);
+            visible.setPredicate(card -> matchesKeyword(card, text)
+                    && priority.matches(card.getPriority())
+                    && due.matches(card.getDueDate()));
         }
+    }
+
+    // The keyword is searched in the title, the description and the assignee, ignoring upper/lower case.
+    private static boolean matchesKeyword(Card card, String text) {
+        return text.isEmpty()
+                || contains(card.getTitle(), text)
+                || contains(card.getDescription(), text)
+                || contains(card.getAssignee(), text);
+    }
+
+    private static boolean contains(String value, String text) {
+        return value != null && value.toLowerCase().contains(text);
     }
 
     // The full list of a column (the real order). Commands work on this one.
@@ -103,12 +115,14 @@ public class BoardViewModel {
         if (before.equals(data)) {
             return; // nothing changed, so there is nothing to undo
         }
-        undoManager.run(new EditCardCommand(card, before, data));
+        undoManager.run(() -> card.apply(data), () -> card.apply(before));
     }
 
     // Removes a card, as an action that can be undone.
     public void deleteCard(int columnIndex, Card card) {
-        undoManager.run(new DeleteCardCommand(columns.get(columnIndex), card));
+        ObservableList<Card> column = columns.get(columnIndex);
+        int index = column.indexOf(card); // undo puts the card back in the same place
+        undoManager.run(() -> column.remove(card), () -> column.add(index, card));
     }
 
     // Moves a card inside its column or to another column, as an action that can be undone.
@@ -140,7 +154,16 @@ public class BoardViewModel {
         if (sameColumn && toIndex == fromIndex) {
             return; // the card would stay where it is: nothing to do, nothing to undo
         }
-        undoManager.run(new MoveCardCommand(from, to, card, toIndex));
+        int insertAt = toIndex;
+        undoManager.run(
+                () -> {
+                    from.remove(card);
+                    to.add(insertAt, card);
+                },
+                () -> {
+                    to.remove(card);
+                    from.add(fromIndex, card);
+                });
     }
 
     public void undo() {
@@ -149,14 +172,6 @@ public class BoardViewModel {
 
     public void redo() {
         undoManager.redo();
-    }
-
-    public ReadOnlyBooleanProperty canUndoProperty() {
-        return undoManager.canUndoProperty();
-    }
-
-    public ReadOnlyBooleanProperty canRedoProperty() {
-        return undoManager.canRedoProperty();
     }
 
     // The cards of every column, in their order, as plain data. Used for saving.

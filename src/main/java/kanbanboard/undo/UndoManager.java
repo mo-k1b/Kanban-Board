@@ -1,62 +1,42 @@
 package kanbanboard.undo;
 
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ReadOnlyBooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-
 import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Keeps two stacks of commands: what can be undone, and what can be redone.
+ * Keeps two stacks of actions: what can be undone, and what can be redone.
+ * An action is just two pieces of code: one that does it, and one that takes it back.
  */
 public class UndoManager {
 
-    private final Deque<Command> undoStack = new ArrayDeque<>();
-    private final Deque<Command> redoStack = new ArrayDeque<>();
+    private record Action(Runnable doIt, Runnable undoIt) {
+    }
 
-    // The Undo / Redo menu items bind their "disable" state to these two properties.
-    private final BooleanProperty canUndo = new SimpleBooleanProperty(false);
-    private final BooleanProperty canRedo = new SimpleBooleanProperty(false);
+    private final Deque<Action> undoStack = new ArrayDeque<>();
+    private final Deque<Action> redoStack = new ArrayDeque<>();
 
     // Performs a new action and remembers it. A new action ends the redo history.
-    public void run(Command command) {
-        command.execute();
-        undoStack.push(command);
+    public void run(Runnable doIt, Runnable undoIt) {
+        doIt.run();
+        undoStack.push(new Action(doIt, undoIt));
         redoStack.clear();
-        refresh();
     }
 
+    // Does nothing when there is nothing to undo.
     public void undo() {
-        if (undoStack.isEmpty()) {
-            return;
+        if (!undoStack.isEmpty()) {
+            Action action = undoStack.pop();
+            action.undoIt().run();
+            redoStack.push(action);
         }
-        Command command = undoStack.pop();
-        command.undo();
-        redoStack.push(command);
-        refresh();
     }
 
+    // Does nothing when there is nothing to redo.
     public void redo() {
-        if (redoStack.isEmpty()) {
-            return;
+        if (!redoStack.isEmpty()) {
+            Action action = redoStack.pop();
+            action.doIt().run();
+            undoStack.push(action);
         }
-        Command command = redoStack.pop();
-        command.execute();
-        undoStack.push(command);
-        refresh();
-    }
-
-    public ReadOnlyBooleanProperty canUndoProperty() {
-        return canUndo;
-    }
-
-    public ReadOnlyBooleanProperty canRedoProperty() {
-        return canRedo;
-    }
-
-    private void refresh() {
-        canUndo.set(!undoStack.isEmpty());
-        canRedo.set(!redoStack.isEmpty());
     }
 }

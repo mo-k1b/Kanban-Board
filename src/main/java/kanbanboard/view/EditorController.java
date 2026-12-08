@@ -9,7 +9,6 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.util.StringConverter;
 import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
 import kanbanboard.model.Priority;
@@ -43,17 +42,7 @@ public class EditorController {
     @FXML
     private void initialize() {
         priorityBox.getItems().addAll(Priority.values());
-        priorityBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Priority priority) {
-                return priority == null ? "" : resources.getString("priority." + priority.name().toLowerCase());
-            }
-
-            @Override
-            public Priority fromString(String text) {
-                return null; // never needed: the box is not editable
-            }
-        });
+        priorityBox.setConverter(ViewUtils.enumConverter(resources, "priority."));
         priorityBox.setValue(Priority.MEDIUM);
 
         // Validate again whenever any field changes.
@@ -92,7 +81,6 @@ public class EditorController {
     }
 
     public BooleanProperty validProperty() {
-
         return valid;
     }
 
@@ -105,7 +93,11 @@ public class EditorController {
         ok &= show(dueDatePicker, dueDateError, dueDateProblem());
         ok &= show(assigneeField, assigneeError, assigneeProblem());
         ok &= show(descriptionArea, descriptionError, descriptionProblem());
-        valid.set(ok);
+
+        // Title and due date are mandatory. While one is still empty, Save simply stays
+        // disabled: no red frame and no message, because the user has not done anything wrong.
+        boolean filled = !titleField.getText().isBlank() && dueDatePicker.getValue() != null;
+        valid.set(ok && filled);
     }
 
     // Shows the problem (or clears it) for one field. Returns true when the field is fine.
@@ -121,11 +113,7 @@ public class EditorController {
     }
 
     private String titleProblem() {
-        String text = titleField.getText().trim();
-        if (text.isEmpty()) {
-            return resources.getString("error.required.title");
-        }
-        if (text.length() > MAX_TITLE) {
+        if (titleField.getText().trim().length() > MAX_TITLE) {
             return String.format(resources.getString("error.too.long"), MAX_TITLE);
         }
         return null;
@@ -133,10 +121,7 @@ public class EditorController {
 
     private String dueDateProblem() {
         LocalDate date = dueDatePicker.getValue();
-        if (date == null) {
-            return resources.getString("error.required.duedate");
-        }
-        if (date.getYear() < 2000 || date.getYear() > 2100) {
+        if (date != null && (date.getYear() < 2000 || date.getYear() > 2100)) {
             return resources.getString("error.duedate.range");
         }
         return null;

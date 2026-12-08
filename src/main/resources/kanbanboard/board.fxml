@@ -3,20 +3,11 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<!-- Main window: a menu bar on top, the board below. Text comes from the bundle (%key). -->
+<!-- Main window: the board. Text comes from the bundle (%key). Undo/redo: Ctrl+Z / Ctrl+Y. -->
 <BorderPane xmlns="http://javafx.com/javafx/27"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="kanbanboard.view.BoardController"
             stylesheets="@kanban.css">
-
-    <top>
-        <MenuBar>
-            <Menu text="%menu.bar.edit">
-                <MenuItem fx:id="undoItem" text="%menu.undo" onAction="#handleUndo"/>
-                <MenuItem fx:id="redoItem" text="%menu.redo" onAction="#handleRedo"/>
-            </Menu>
-        </MenuBar>
-    </top>
 
     <center>
         <BorderPane styleClass="root-pane">
