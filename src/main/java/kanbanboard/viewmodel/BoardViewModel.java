@@ -32,10 +32,21 @@ public class BoardViewModel {
 
     private final UndoManager undoManager = new UndoManager();
 
+
+    // Runs after every action that changes the cards (the program saves the board there).
+    private Runnable onChanged = () -> { };
+
     // The three filter settings (the filter bar controls are connected to them).
     private final StringProperty keyword = new SimpleStringProperty("");
     private final ObjectProperty<PriorityFilter> priorityFilter = new SimpleObjectProperty<>(PriorityFilter.ALL);
     private final ObjectProperty<DueFilter> dueFilter = new SimpleObjectProperty<>(DueFilter.ANY);
+
+
+
+    // The action to run after every change of the cards: add, edit, delete, move, undo and redo.
+    public void setOnChanged(Runnable action) {
+        onChanged = action;
+    }
 
     public BoardViewModel() {
         for (int i = 0; i < COLUMN_COUNT; i++) {
@@ -107,6 +118,8 @@ public class BoardViewModel {
     public void addCard(int columnIndex, CardData data) {
         columns.get(columnIndex).add(new Card(data.title(), data.description(), data.assignee(),
                 data.dueDate(), data.priority()));
+        onChanged.run();
+
     }
 
     // Changes an existing card, as an action that can be undone.
@@ -116,6 +129,8 @@ public class BoardViewModel {
             return; // nothing changed, so there is nothing to undo
         }
         undoManager.run(() -> card.apply(data), () -> card.apply(before));
+        onChanged.run();
+
     }
 
     // Removes a card, as an action that can be undone.
@@ -123,6 +138,8 @@ public class BoardViewModel {
         ObservableList<Card> column = columns.get(columnIndex);
         int index = column.indexOf(card); // undo puts the card back in the same place
         undoManager.run(() -> column.remove(card), () -> column.add(index, card));
+        onChanged.run();
+
     }
 
     // Moves a card inside its column or to another column, as an action that can be undone.
@@ -164,14 +181,21 @@ public class BoardViewModel {
                     to.remove(card);
                     from.add(fromIndex, card);
                 });
+
+        onChanged.run();
+
     }
 
     public void undo() {
         undoManager.undo();
+        onChanged.run();
+
     }
 
     public void redo() {
         undoManager.redo();
+        onChanged.run();
+
     }
 
     // The cards of every column, in their order, as plain data. Used for saving.

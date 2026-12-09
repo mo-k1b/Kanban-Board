@@ -91,11 +91,9 @@ public class BoardController {
         return viewModel.snapshot();
     }
 
-    // KanbanApp gives us an action to run after every change of the board (it triggers the save).
+    // KanbanApp gives us an action to run after every change of the board (it saves the board).
     public void setOnBoardChanged(Runnable action) {
-        for (int i = 0; i < BoardViewModel.COLUMN_COUNT; i++) {
-            viewModel.getColumn(i).addListener((ListChangeListener<Card>) change -> action.run());
-        }
+        viewModel.setOnChanged(action);
     }
 
     // Connects one ListView to the VISIBLE (filtered) list of its column, its cell design,

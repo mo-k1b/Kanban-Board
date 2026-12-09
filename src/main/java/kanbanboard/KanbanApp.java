@@ -1,13 +1,11 @@
 package kanbanboard;
 
-import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 import kanbanboard.model.CardData;
 import kanbanboard.storage.BoardStorage;
 import kanbanboard.view.BoardController;
@@ -27,7 +25,6 @@ public class KanbanApp extends Application {
     private BoardController controller;
 
     // Waits half a second after the last change, so a burst of changes (like one drag) is saved once.
-    private final PauseTransition saveDelay = new PauseTransition(Duration.millis(500));
 
     // So a problem that repeats (for example a full disk) shows only ONE error dialog.
     private boolean saveErrorShown;
@@ -57,9 +54,7 @@ public class KanbanApp extends Application {
         stage.setMinWidth(800);
         stage.setMinHeight(500);
 
-        // From now on every change of the board is saved shortly afterwards.
-        saveDelay.setOnFinished(event -> save());
-        controller.setOnBoardChanged(saveDelay::playFromStart);
+        controller.setOnBoardChanged(this::save);
 
         stage.show();
     }
@@ -70,7 +65,6 @@ public class KanbanApp extends Application {
         if (controller == null) {
             return; // the window was never built, so there is nothing to save
         }
-        saveDelay.stop();
         try {
             storage.save(controller.snapshot());
         } catch (IOException e) {
