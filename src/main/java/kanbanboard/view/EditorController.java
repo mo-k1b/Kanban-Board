@@ -11,6 +11,8 @@ import kanbanboard.model.Card;
 import kanbanboard.model.CardData;
 import kanbanboard.model.Priority;
 import java.util.ResourceBundle;
+import javafx.scene.control.DateCell;
+import java.time.LocalDate;
 
 
 public class EditorController {
@@ -34,6 +36,7 @@ public class EditorController {
 
         titleField.textProperty().addListener(observable -> validate());
         dueDatePicker.valueProperty().addListener(observable -> validate());
+        configureDatePicker();
 
         validate();
     }
@@ -57,6 +60,21 @@ public class EditorController {
                 assigneeField.getText().trim(),
                 dueDatePicker.getValue(),
                 priorityBox.getValue());
+    }
+
+    private void configureDatePicker() {
+        LocalDate minDate = LocalDate.of(2000, 1, 1);
+        LocalDate maxDate = LocalDate.of(2100, 12, 31);
+
+        dueDatePicker.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+
+                setDisable(empty || date.isBefore(minDate)
+                        || date.isAfter(maxDate));
+            }
+        });
     }
     public void focusFirstField() {
         titleField.requestFocus();
