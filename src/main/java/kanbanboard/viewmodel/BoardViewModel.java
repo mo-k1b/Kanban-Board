@@ -107,10 +107,19 @@ public class BoardViewModel {
     }
 
     public void addCard(int columnIndex, CardData data) {
-        columns.get(columnIndex).add(new Card(data.title(), data.description(), data.assignee(),
-                data.dueDate(), data.priority()));
-        onChanged.run();
+        ObservableList<Card> column = columns.get(columnIndex);
 
+        Card card = new Card(data.title(), data.description(), data.assignee(),
+                data.dueDate(), data.priority());
+
+        int index = column.size();
+
+        undoManager.run(
+                () -> column.add(index, card),
+                () -> column.remove(card)
+        );
+
+        onChanged.run();
     }
 
     // Changes an existing card.
@@ -205,7 +214,13 @@ public class BoardViewModel {
     public void loadColumns(List<List<CardData>> saved) {
         for (int i = 0; i < Math.min(COLUMN_COUNT, saved.size()); i++) {
             for (CardData data : saved.get(i)) {
-                addCard(i, data);
+                columns.get(i).add(new Card(
+                        data.title(),
+                        data.description(),
+                        data.assignee(),
+                        data.dueDate(),
+                        data.priority()
+                ));
             }
         }
     }
