@@ -43,7 +43,6 @@ public class Card {
     public void setPriority(Priority value) { priority.set(value); }
     public ObjectProperty<Priority> priorityProperty() { return priority; }
 
-    // Copies all five values of a CardData into this card (used by edit and by undo).
     public void apply(CardData data) {
         setTitle(data.title());
         setDescription(data.description());
@@ -52,7 +51,6 @@ public class Card {
         setPriority(data.priority());
     }
 
-    // The cards are drawn by CardCell; toString() just gives a readable name (handy for debugging).
     @Override
     public String toString() {
         return getTitle();
