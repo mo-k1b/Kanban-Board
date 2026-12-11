@@ -4,21 +4,21 @@ A desktop Kanban board application built with **Java 27**, **JavaFX 27**, and **
 
 ## Features
 
-- Four fixed workflow columns: **To Do**, **In Progress**, **Review**, and **Done**.
-- Create, edit, and delete task cards.
-- Store a task's title, description, assignee, due date, and priority.
-- Move cards between columns and reorder them using drag and drop.
-- Search cards by keyword.
-- Filter cards by priority and due date (overdue, today, or the next seven days).
-- Undo and redo card additions, edits, deletions, and moves.
-- Automatically save the board locally and restore it when the application starts.
+* Four fixed workflow columns: **To Do**, **In Progress**, **Review**, and **Done**.
+* Create, edit, and delete task cards.
+* Store a task's title, description, assignee, due date, and priority.
+* Move cards between columns and reorder them using drag and drop.
+* Search cards by keyword.
+* Filter cards by priority and due date (overdue, today, or the next seven days).
+* Undo and redo card additions, edits, deletions, and moves.
+* Automatically save the board locally and restore it when the application starts.
 
 ## Requirements
 
 Install the following before running the application:
 
-- **JDK 27** (the project is configured to compile with Java release 27).
-- **Apache Maven**.
+* **JDK 27** (the project is configured to compile with Java release 27).
+* **Apache Maven**.
 
 JavaFX dependencies are declared in `pom.xml` and are resolved by Maven; a separate JavaFX SDK installation is not normally required when using the Maven commands below.
 
@@ -58,11 +58,11 @@ The project includes JUnit 5 dependencies. No automated test classes are current
 
 ## Using the application
 
-- Use the add-card control to create a task.
-- Open a card to edit its details, or use its delete control to remove it.
-- Drag a card to another column to change its workflow status, or drag it within a column to change its order.
-- Use the search field and priority/due-date filters to narrow the visible cards.
-- Use **Ctrl + Z** to undo and **Ctrl + Y** to redo the last supported card operation.
+* Use the add-card control to create a task.
+* Open a card to edit its details, or use its delete control to remove it.
+* Drag a card to another column to change its workflow status, or drag it within a column to change its order.
+* Use the search field and priority/due-date filters to narrow the visible cards.
+* Use **Ctrl + Z** to undo and **Ctrl + Y** to redo the last supported card operation.
 
 ## Local data storage
 
@@ -75,7 +75,7 @@ The board is saved as a JSON file at:
 For example, on Windows this is typically:
 
 ```text
-C:\Users\<username>\.kanbanboard\board.json
+C:\\Users\\<username>\\.kanbanboard\\board.json
 ```
 
 The application creates the `.kanbanboard` directory and the JSON file when saving the board. If the existing board file is invalid, the application attempts to preserve it as `board.json.broken` and starts with an empty board.
@@ -109,8 +109,10 @@ README.md
 
 ## Technologies and libraries
 
-- Java 27
-- JavaFX Controls and FXML 27.0.1
-- Maven
-- `org.json` 20260522 for JSON serialization and parsing
-- JUnit Jupiter 5.12.1 dependencies for testing
+* Java 27
+* JavaFX Controls and FXML 27.0.1
+* Maven
+* `org.json` 20260522 for JSON serialization and parsing
+
+
+
