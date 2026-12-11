@@ -69,10 +69,7 @@ public class EditorController {
     // validation
 
     private void validate() {
-        boolean ok = true;
-
-        boolean filled = !titleField.getText().isBlank() && dueDatePicker.getValue() != null;
-        valid.set(ok && filled);
+        valid.set(!titleField.getText().isBlank() && dueDatePicker.getValue() != null);
     }
 
 }

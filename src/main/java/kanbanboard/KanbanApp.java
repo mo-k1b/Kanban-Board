@@ -40,7 +40,7 @@ public class KanbanApp extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/kanbanboard/board.fxml"), bundle);
         Parent root = loader.load();
         controller = loader.getController();
-        controller.loadBoard(saved); // the saved cards, or the sample cards when there is nothing saved
+        controller.loadBoard(saved);
 
         stage.setTitle(bundle.getString("app.title"));
         stage.setScene(new Scene(root, 1100, 700));
@@ -103,7 +103,4 @@ public class KanbanApp extends Application {
         }
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
 }

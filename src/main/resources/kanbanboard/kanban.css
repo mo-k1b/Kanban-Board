@@ -134,18 +134,6 @@
     -fx-padding: 16px;
 }
 
-.error-label {
-    -fx-font-size: 11px;
-    -fx-text-fill: #dc2626;
-}
-
-/* A field with a problem gets a red border */
-.invalid {
-    -fx-border-color: #dc2626;
-    -fx-border-radius: 3px;
-    -fx-border-width: 1.5px;
-}
-
 
 /* Drag and drop: the tinted column under the dragged card */
 .column-box:drop-column {
