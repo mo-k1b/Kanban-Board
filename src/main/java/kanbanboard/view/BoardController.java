@@ -27,7 +27,6 @@ import kanbanboard.model.CardData;
 import kanbanboard.model.DueFilter;
 import kanbanboard.model.PriorityFilter;
 import kanbanboard.viewmodel.BoardViewModel;
-import javafx.collections.ListChangeListener;
 
 import java.io.IOException;
 import java.util.List;
@@ -38,28 +37,21 @@ import javafx.scene.control.Button;
 
 public class BoardController {
 
-    // The state of a column while a card is dragged over it (the CSS tints the column).
     private static final PseudoClass DROP_COLUMN = PseudoClass.getPseudoClass("drop-column");
 
     @FXML private ListView<Card> todoList;
     @FXML private ListView<Card> inProgressList;
     @FXML private ListView<Card> reviewList;
     @FXML private ListView<Card> doneList;
-
     @FXML private TextField searchField;
     @FXML private ComboBox<PriorityFilter> priorityFilterBox;
     @FXML private ComboBox<DueFilter> dueFilterBox;
-
-    // JavaFX fills this automatically with the bundle given to the FXMLLoader.
     @FXML private ResourceBundle resources;
 
     private final BoardViewModel viewModel = new BoardViewModel();
 
-    // All four lists together, so we can clear every column highlight in one loop.
     private List<ListView<Card>> lists;
 
-    // The card being dragged and the column it comes from.
-    // The drag never leaves our window, so we simply remember the card here.
     private Card draggedCard;
     private int draggedFromColumn;
 
@@ -76,28 +68,19 @@ public class BoardController {
         setupUndoShortcuts();
     }
 
-    // Called once by KanbanApp after the window is built: the saved cards,
-    // or the sample cards on the very first start (saved == null).
     public void loadBoard(List<List<CardData>> saved) {
-        if (saved == null) {
-            viewModel.loadSampleData();
-        } else {
-            viewModel.loadColumns(saved);
-        }
+        if (saved != null) viewModel.loadColumns(saved);
     }
 
-    // The cards of all columns as plain data, for saving.
     public List<List<CardData>> snapshot() {
         return viewModel.snapshot();
     }
 
-    // KanbanApp gives us an action to run after every change of the board (it saves the board).
+    // an action to run after every change of the board (it saves the board).
     public void setOnBoardChanged(Runnable action) {
         viewModel.setOnChanged(action);
     }
 
-    // Connects one ListView to the VISIBLE (filtered) list of its column, its cell design,
-    // the Delete key and drops.
     private void setupColumn(ListView<Card> list, int columnIndex) {
         list.setItems(viewModel.getVisibleColumn(columnIndex));
         list.setCellFactory(listView -> createCell(columnIndex));
@@ -109,7 +92,6 @@ public class BoardController {
             }
         });
 
-        // Dropping on the empty part of a column, or on an empty column, puts the card at the end.
         list.setOnDragOver(event -> {
             if (draggedCard != null) {
                 event.acceptTransferModes(TransferMode.MOVE);

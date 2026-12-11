@@ -23,20 +23,15 @@ public class BoardViewModel {
 
     public static final int COLUMN_COUNT = 4; // To Do, In Progress, Review, Done
 
-    // columns.get(0) is the FULL list of the "To Do" column, and so on. It holds the real order.
     private final List<ObservableList<Card>> columns = new ArrayList<>();
-
-    // visibleColumns.get(0) shows only the cards of columns.get(0) that pass the filter.
-    // The screen shows these lists; the filter never changes the full lists.
     private final List<FilteredList<Card>> visibleColumns = new ArrayList<>();
-
     private final UndoManager undoManager = new UndoManager();
 
 
-    // Runs after every action that changes the cards (the program saves the board there).
+    // Runs after every action that changes the cards.
     private Runnable onChanged = () -> { };
 
-    // The three filter settings (the filter bar controls are connected to them).
+    //filter settings
     private final StringProperty keyword = new SimpleStringProperty("");
     private final ObjectProperty<PriorityFilter> priorityFilter = new SimpleObjectProperty<>(PriorityFilter.ALL);
     private final ObjectProperty<DueFilter> dueFilter = new SimpleObjectProperty<>(DueFilter.ANY);
@@ -62,14 +57,12 @@ public class BoardViewModel {
             visibleColumns.add(new FilteredList<>(full));
         }
 
-        // Whenever one of the three settings changes, all four visible lists are filtered again.
         keyword.addListener(observable -> updateFilter());
         priorityFilter.addListener(observable -> updateFilter());
         dueFilter.addListener(observable -> updateFilter());
     }
 
     private void updateFilter() {
-        // Take the current settings once; every column gets a new rule that uses them.
         String text = keyword.get() == null ? "" : keyword.get().trim().toLowerCase();
         PriorityFilter priority = priorityFilter.get();
         DueFilter due = dueFilter.get();
@@ -80,7 +73,6 @@ public class BoardViewModel {
         }
     }
 
-    // The keyword is searched in the title, the description and the assignee, ignoring upper/lower case.
     private static boolean matchesKeyword(Card card, String text) {
         return text.isEmpty()
                 || contains(card.getTitle(), text)
@@ -92,12 +84,12 @@ public class BoardViewModel {
         return value != null && value.toLowerCase().contains(text);
     }
 
-    // The full list of a column (the real order). Commands work on this one.
+    // The full list of a column (the real order).
     public ObservableList<Card> getColumn(int index) {
         return columns.get(index);
     }
 
-    // The filtered view of a column. The screen shows this one.
+    // The filtered view of a column.
     public ObservableList<Card> getVisibleColumn(int index) {
         return visibleColumns.get(index);
     }
@@ -114,7 +106,6 @@ public class BoardViewModel {
         return dueFilter;
     }
 
-    // Adds a new card at the end of a column. (Not part of the undo history.)
     public void addCard(int columnIndex, CardData data) {
         columns.get(columnIndex).add(new Card(data.title(), data.description(), data.assignee(),
                 data.dueDate(), data.priority()));
@@ -122,7 +113,7 @@ public class BoardViewModel {
 
     }
 
-    // Changes an existing card, as an action that can be undone.
+    // Changes an existing card.
     public void updateCard(Card card, CardData data) {
         CardData before = CardData.of(card);
         if (before.equals(data)) {
@@ -133,7 +124,7 @@ public class BoardViewModel {
 
     }
 
-    // Removes a card, as an action that can be undone.
+    // Removes a card.
     public void deleteCard(int columnIndex, Card card) {
         ObservableList<Card> column = columns.get(columnIndex);
         int index = column.indexOf(card); // undo puts the card back in the same place
@@ -142,11 +133,10 @@ public class BoardViewModel {
 
     }
 
-    // Moves a card inside its column or to another column, as an action that can be undone.
-    //   target: the card the dragged card was dropped next to, or null for "the end of the column"
-    //   after:  true = place it behind the target, false = in front of the target
+    // Moves a card inside its column or to another column.
+    // target: the card the dragged card was dropped next to, or null for "the end of the column"
+    // after:  true = place it behind the target, false = in front of the target
     // All positions are looked up in the FULL list of the column. So the result is correct even
-    // when the screen shows only some of the cards: the hidden cards simply stay where they are.
     public void moveCard(int fromColumn, Card card, int toColumn, Card target, boolean after) {
         if (card == target) {
             return; // dropped on itself
@@ -169,7 +159,7 @@ public class BoardViewModel {
         }
 
         if (sameColumn && toIndex == fromIndex) {
-            return; // the card would stay where it is: nothing to do, nothing to undo
+            return; // the card would stay where it is
         }
         int insertAt = toIndex;
         undoManager.run(
@@ -198,8 +188,7 @@ public class BoardViewModel {
 
     }
 
-    // The cards of every column, in their order, as plain data. Used for saving.
-    // Call it on the JavaFX thread, because it reads the cards.
+
     public List<List<CardData>> snapshot() {
         List<List<CardData>> result = new ArrayList<>();
         for (ObservableList<Card> column : columns) {
@@ -221,17 +210,4 @@ public class BoardViewModel {
         }
     }
 
-    // Sample cards for the very first start, when there is no saved file yet.
-    public void loadSampleData() {
-        LocalDate today = LocalDate.now();
-        columns.get(0).addAll(
-                new Card("Design login screen", "Sketch the layout", "Anna", today.plusDays(5), Priority.HIGH),
-                new Card("Write project report", "First draft", "Bence", today.plusDays(10), Priority.MEDIUM));
-        columns.get(1).addAll(
-                new Card("Build task editor", "Dialog with validation", "Csilla", today.plusDays(3), Priority.HIGH));
-        columns.get(2).addAll(
-                new Card("Review CSS styles", "Colours and spacing", "Dávid", today.plusDays(1), Priority.LOW));
-        columns.get(3).addAll(
-                new Card("Set up Maven project", "JavaFX 27 and JDK 27", "Anna", today.minusDays(2), Priority.MEDIUM));
-    }
 }

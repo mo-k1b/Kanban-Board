@@ -8,18 +8,15 @@ import javafx.scene.control.ListCell;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import kanbanboard.model.Card;
-
 import java.util.ResourceBundle;
 
 public class CardCell extends ListCell<Card> {
 
-    // Two "states" a card can be in while another card is dragged over it. The CSS draws the line.
     private static final PseudoClass DROP_ABOVE = PseudoClass.getPseudoClass("drop-above");
     private static final PseudoClass DROP_BELOW = PseudoClass.getPseudoClass("drop-below");
 
     private final ResourceBundle bundle;
 
-    // The card layout is built ONCE per cell; updateItem only changes the texts.
     private final Label titleLabel = new Label();
     private final Label descriptionLabel = new Label();
     private final Label priorityLabel = new Label();
@@ -40,12 +37,10 @@ public class CardCell extends ListCell<Card> {
         titleLabel.setWrapText(true);
         infoRow.setAlignment(Pos.CENTER_LEFT);
 
-        // The card is exactly as wide as the cell. So a long description is cut with "..."
-        // instead of stretching the card. The full text is in the editor (double-click the card).
+
         cardBox.prefWidthProperty().bind(Bindings.createDoubleBinding(
                 () -> Math.max(0, getWidth() - 2), widthProperty()));
 
-        // Prevents a horizontal scrollbar when the title text wraps.
         setPrefWidth(0);
     }
 
@@ -64,10 +59,8 @@ public class CardCell extends ListCell<Card> {
     protected void updateItem(Card item, boolean empty) {
         super.updateItem(item, empty); // always call this first
 
-        // A recycled cell must not keep a drop line from an earlier drag.
         clearDropLine();
 
-        // Empty rows below the last card: show nothing.
         if (empty || item == null) {
             setText(null);
             setGraphic(null);
@@ -76,8 +69,7 @@ public class CardCell extends ListCell<Card> {
 
         titleLabel.setText(item.getTitle());
 
-        // The description in ONE line: line breaks and double spaces become a single space.
-        // A card without a description gets no description line at all.
+
         String description = item.getDescription() == null
                 ? ""
                 : item.getDescription().replaceAll("\\s+", " ").strip();
@@ -97,11 +89,12 @@ public class CardCell extends ListCell<Card> {
         }
 
         String assignee = item.getAssignee();
-        if (assignee == null || assignee.isBlank()) {
-            assigneeLabel.setText(bundle.getString("card.unassigned"));
-        } else {
-            assigneeLabel.setText(assignee);
-        }
+
+        assigneeLabel.setText(
+                assignee == null || assignee.isBlank()
+                        ? bundle.getString("card.unassigned")
+                        : assignee
+        );
 
         setText(null);
         setGraphic(cardBox);
