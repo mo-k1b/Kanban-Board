@@ -14,9 +14,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Reads and writes the cards of the four columns (in their order) as one JSON file.
- */
+
+// Reads and writes the cards of the four columns as one JSON file.
+
 public class BoardStorage {
 
     private final Path file;
@@ -25,7 +25,6 @@ public class BoardStorage {
         this.file = file;
     }
 
-    // The normal place of the file: the folder .kanbanboard inside the user's home folder.
     public static Path defaultFile() {
         return Path.of(System.getProperty("user.home"), ".kanbanboard", "board.json");
     }
