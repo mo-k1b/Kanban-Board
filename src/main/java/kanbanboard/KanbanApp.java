@@ -5,6 +5,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import kanbanboard.model.CardData;
 import kanbanboard.storage.BoardStorage;
@@ -48,6 +49,9 @@ public class KanbanApp extends Application {
         stage.setMinHeight(500);
 
         controller.setOnBoardChanged(this::save);
+
+        stage.getIcons().add(new Image(
+                getClass().getResourceAsStream("/kanbanboard/logo.png")));
 
         stage.show();
     }

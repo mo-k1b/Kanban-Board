@@ -4,6 +4,7 @@
 <?import javafx.scene.layout.*?>
 
 <!-- Main window: the board. Text comes from the bundle (%key). Undo/redo: Ctrl+Z / Ctrl+Y. -->
+
 <BorderPane xmlns="http://javafx.com/javafx/27"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="kanbanboard.view.BoardController"
@@ -50,4 +51,6 @@
             </center>
         </BorderPane>
     </center>
+
 </BorderPane>
+
