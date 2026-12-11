@@ -119,7 +119,6 @@ public class BoardController {
         dueFilterBox.setConverter(ViewUtils.enumConverter(resources, "filter.due."));
         dueFilterBox.setValue(DueFilter.ANY);
 
-        // From now on the ViewModel follows the three controls (and filters the lists).
         viewModel.keywordProperty().bind(searchField.textProperty());
         viewModel.priorityFilterProperty().bind(priorityFilterBox.valueProperty());
         viewModel.dueFilterProperty().bind(dueFilterBox.valueProperty());
@@ -133,9 +132,7 @@ public class BoardController {
         dueFilterBox.setValue(DueFilter.ANY);
     }
 
-    // Ctrl+Z undoes and Ctrl+Y redoes, anywhere in the window. The window (scene) does not exist yet
-    // while initialize() runs, so the shortcuts are added as soon as the board is put into it.
-    // Inside the search field, Ctrl+Z still undoes the typing, as in every text field.
+    // Ctrl+Z undoes and Ctrl+Y redoes
     private void setupUndoShortcuts() {
         todoList.sceneProperty().addListener((observable, oldScene, scene) -> {
             if (scene != null) {
@@ -147,7 +144,7 @@ public class BoardController {
         });
     }
 
-    // One card row: double-click edits, right-click offers Edit and Delete, and it can be dragged.
+    // One card row: double-click edits, right-click offers Edit and Delete.
     private CardCell createCell(int columnIndex) {
         CardCell cell = new CardCell(resources);
 
@@ -163,27 +160,24 @@ public class BoardController {
         MenuItem deleteItem = new MenuItem(resources.getString("menu.delete"));
         deleteItem.setOnAction(event -> viewModel.deleteCard(columnIndex, cell.getItem()));
 
-        // Empty rows below the last card have nothing to edit or delete.
         editItem.disableProperty().bind(cell.emptyProperty());
         deleteItem.disableProperty().bind(cell.emptyProperty());
 
         cell.setContextMenu(new ContextMenu(editItem, deleteItem));
 
-        // ---- drag and drop ----
+        // drag and drop
 
-        // 1. Start dragging this card.
+        // dragging the card.
         cell.setOnDragDetected(event -> {
             if (cell.isEmpty()) {
                 return;
             }
             Dragboard dragboard = cell.startDragAndDrop(TransferMode.MOVE);
 
-            // A drag needs some content. The card itself is remembered in draggedCard.
             ClipboardContent content = new ClipboardContent();
             content.putString(cell.getItem().getTitle());
             dragboard.setContent(content);
 
-            // The picture that follows the mouse: a snapshot of the card.
             SnapshotParameters parameters = new SnapshotParameters();
             parameters.setFill(Color.TRANSPARENT);
             dragboard.setDragView(cell.snapshot(parameters, null));
@@ -193,8 +187,6 @@ public class BoardController {
             event.consume();
         });
 
-        // 2. While the mouse is over a card: show a line above or below it.
-        //    Empty rows are not handled here, so the list below handles them (end of column).
         cell.setOnDragOver(event -> {
             if (draggedCard == null || cell.isEmpty()) {
                 return;
@@ -205,7 +197,7 @@ public class BoardController {
         });
         cell.setOnDragExited(event -> cell.clearDropLine());
 
-        // 3. Drop on a card: before it (upper half) or after it (lower half).
+        // dropping on a card: before it (upper half) or after it (lower half).
         cell.setOnDragDropped(event -> {
             if (draggedCard == null || cell.isEmpty()) {
                 return;
@@ -213,7 +205,7 @@ public class BoardController {
             finishDrop(columnIndex, cell.getItem(), !isUpperHalf(cell, event), event);
         });
 
-        // 4. The drag is over (dropped or cancelled): forget everything about it.
+        // drag is over (dropped or cancelled).
         cell.setOnDragDone(event -> {
             draggedCard = null;
             clearHighlights();
@@ -227,7 +219,7 @@ public class BoardController {
         return event.getY() < cell.getHeight() / 2;
     }
 
-    // Carries out the drop: the ViewModel moves the card (and remembers it for undo).
+    // Carries out the drop: the ViewModel moves the card.
     private void finishDrop(int columnIndex, Card target, boolean after, DragEvent event) {
         boolean moved = draggedCard != null;
         if (moved) {
@@ -240,7 +232,6 @@ public class BoardController {
     }
 
     private void highlightColumn(ListView<Card> list, boolean on) {
-        // The parent of the list is the grey column box (see board.fxml).
         list.getParent().pseudoClassStateChanged(DROP_COLUMN, on);
     }
 
@@ -279,14 +270,12 @@ public class BoardController {
             dialog.getDialogPane().getStylesheets().add(
                     getClass().getResource("/kanbanboard/kanban.css").toExternalForm());
 
-            // Save is the default button: pressing Enter in a text field saves the card.
             Button saveButton = (Button) dialog.getDialogPane().lookupButton(saveType);
             saveButton.setDefaultButton(true);
 
             // Save stays disabled while any field is invalid.
             saveButton.disableProperty().bind(editor.validProperty().not());
 
-            // When the dialog appears, the cursor goes into the first field (the title).
             dialog.setOnShown(event -> Platform.runLater(editor::focusFirstField));
 
             Optional<ButtonType> result = dialog.showAndWait();
