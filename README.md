@@ -54,8 +54,6 @@ To run the configured test phase:
 mvn test
 ```
 
-The project includes JUnit 5 dependencies. No automated test classes are currently included in the source tree.
-
 ## Using the application
 
 * Use the add-card control to create a task.

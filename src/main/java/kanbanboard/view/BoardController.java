@@ -27,7 +27,6 @@ import kanbanboard.model.CardData;
 import kanbanboard.model.DueFilter;
 import kanbanboard.model.PriorityFilter;
 import kanbanboard.viewmodel.BoardViewModel;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
